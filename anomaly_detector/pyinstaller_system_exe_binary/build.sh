@@ -42,6 +42,7 @@ pyinstaller --noconfirm --clean --onefile --name "$NAZWA" \
   --add-data "app.py:." \
   --add-data "frontend_streamlit:frontend_streamlit" \
   --add-data "backend_ml_llm:backend_ml_llm" \
+  --add-data "tryb_test:tryb_test" \
   --add-data ".streamlit:.streamlit" \
   --collect-all streamlit \
   --collect-all plotly \

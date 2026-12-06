@@ -31,12 +31,14 @@ from frontend_streamlit import zakladka_anomalie
 from frontend_streamlit import zakladka_raport
 from frontend_streamlit import zakladka_pytanie
 from frontend_streamlit import zakladka_pomoc
+from tryb_test import tryb  # tryb Test - caly w osobnym folderze tryb_test/
 
 st.set_page_config(page_title="detekcja anomalii", page_icon=None, layout="wide")
 
 Wyglad.zastosuj()  # aplikujemy style
 MagazynDanych.inicjalizuj()
 
+tryb.przelacznik()  # Real / Test - na samej gorze panelu bocznego
 panel_boczny.renderuj()
 
 
@@ -48,9 +50,16 @@ if not st.session_state.zbiory:
     st.info("Wgraj plik w panelu po lewej, zeby zaczac. Mozna wgrac kilka naraz.")
     st.stop()  # zatrzymuje dalsze wykonanie skryptu
 
-tab_data, tab_explore, tab_detect, tab_anom, tab_report, tab_ask, tab_help = st.tabs(
-    [" Dane", " Wykresy", " Detekcja", " Anomalie", " Raport", " Pytanie", " Dobre praktyki"]
-)
+nazwy = [" Dane", " Wykresy", " Detekcja", " Anomalie", " Raport", " Pytanie", " Dobre praktyki"]
+if tryb.aktywny():
+    nazwy.insert(4, " Walidacja")  # tryb Test = wszystko co Real + walidacja na etykietach
+zakladki = st.tabs(nazwy)
+tab_data, tab_explore, tab_detect, tab_anom = zakladki[:4]
+tab_report, tab_ask, tab_help = zakladki[-3:]
+
+if tryb.aktywny():
+    with zakladki[4]:
+        tryb.renderuj_walidacje()  # patrz tryb_test/tryb.py
 
 with tab_data:
     zakladka_dane.renderuj()

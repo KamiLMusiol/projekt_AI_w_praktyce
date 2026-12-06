@@ -86,8 +86,13 @@ class anomaly_detector:
 
     @staticmethod
     def run_models(df: pd.DataFrame, feature_matrix_cols, contamination: float = 0.05,
-                   fast_svm: bool = False) -> pd.DataFrame:
+                   fast_svm: bool = False, z_wynikami: bool = False) -> pd.DataFrame:
         """
+        z_wynikami=True dodaje ciagle wyniki modeli: Score_IF, Score_LOF, Score_SVM
+        i Score_Ensemble (srednia z rang trzech modeli). Im wiekszy wynik, tym bardziej
+        anomalny wiersz. Potrzebne tylko w trybie Test do ROC-AUC i PR-AUC - w trybie
+        Real kolumny sie nie dodaja, wiec nie trafiaja do raportu ani na wykresy.
+
         fast_svm=True uzywa SGDOneClassSVM (liniowa zlozonosc) zamiast OneClassSVM.
 
         UWAGA - domyslnie WYLACZONE. Wariant przyblizony okazal sie niestabilny:
@@ -118,6 +123,14 @@ class anomaly_detector:
 
         df['Anomaly_Votes'] = df['Anomaly_IF'] + df['Anomaly_LOF'] + df['Anomaly_SVM']
         df['Anomaly_Final'] = (df['Anomaly_Votes'] >= 2).astype(int)
+
+        if z_wynikami:
+            # sklearn zwraca "im mniejszy, tym dziwniejszy" - odwracamy znak
+            df['Score_IF'] = -iso.score_samples(X_scaled)
+            df['Score_LOF'] = -lof.negative_outlier_factor_
+            df['Score_SVM'] = -ocsvm.decision_function(X_scaled)
+            # skale modeli sa rozne, wiec do wspolnego wyniku bierzemy rangi (0-1)
+            df['Score_Ensemble'] = df[['Score_IF', 'Score_LOF', 'Score_SVM']].rank(pct=True).mean(axis=1)
         return df
 
     # ---------------------------------------------------------------- rodzaj anomalii
@@ -148,13 +161,18 @@ class anomaly_detector:
     @staticmethod
     def detect(df: pd.DataFrame, window: int = 10, contamination: float = 0.05,
                fast_svm: bool = False, feature_cols=None,
-               group_col=None, time_col=None):
+               group_col=None, time_col=None,
+               cechy_kroczace: bool = True, z_wynikami: bool = False):
         """
         Pelny pipeline. Zwraca (df_z_wynikami, num_cols).
 
-        feature_cols - ktore kolumny numeryczne analizowac. None = wszystkie.
-        group_col    - kolumna z identyfikatorem jednostki (np. gospodarstwo).
-        time_col     - kolumna z okresem. Podanie obu wlacza tryb szeregow czasowych.
+        feature_cols   - ktore kolumny numeryczne analizowac. None = wszystkie.
+        group_col      - kolumna z identyfikatorem jednostki (np. gospodarstwo).
+        time_col       - kolumna z okresem. Podanie obu wlacza tryb szeregow czasowych.
+        cechy_kroczace - tylko tryb zwykly. False wylacza srednie kroczace i roznice
+                         miedzy wierszami - dla zbiorow typu ODDS/ADBench, gdzie
+                         kolejnosc wierszy nic nie znaczy.
+        z_wynikami     - dodaje ciagle wyniki modeli (Score_*), patrz run_models.
         """
         df = df.copy()
         all_num = list(df.select_dtypes(include=[np.number]).columns)
@@ -188,18 +206,20 @@ class anomaly_detector:
                        '_jump_score', '_zscore_wlasny', '_zscore_miedzy', '_is_outlier']
         else:
             df = anomaly_detector.add_stat_features(df, num_cols)
-            df = anomaly_detector.add_rolling_features(df, num_cols, window)
+            if cechy_kroczace:
+                df = anomaly_detector.add_rolling_features(df, num_cols, window)
             df = anomaly_detector.add_outlier_flags(df, num_cols)
 
-            sufiksy = ['_diff_mean', '_zscore', '_rolling_mean', '_rolling_std',
-                       '_diff_prev', '_diff_from_rolling_mean', '_is_outlier']
+            sufiksy = ['_diff_mean', '_zscore', '_is_outlier']
+            if cechy_kroczace:
+                sufiksy += ['_rolling_mean', '_rolling_std', '_diff_prev', '_diff_from_rolling_mean']
 
         # do modeli trafiaja tylko wybrane kolumny i ich cechy pochodne
         feature_matrix_cols = list(num_cols)
         for c in num_cols:
             feature_matrix_cols += [f'{c}{s}' for s in sufiksy if f'{c}{s}' in df.columns]
 
-        df = anomaly_detector.run_models(df, feature_matrix_cols, contamination, fast_svm)
+        df = anomaly_detector.run_models(df, feature_matrix_cols, contamination, fast_svm, z_wynikami)
 
         outlier_columns = [c for c in df.columns if c.endswith('_is_outlier')]
         df['Has_Outlier'] = df[outlier_columns].sum(axis=1)
