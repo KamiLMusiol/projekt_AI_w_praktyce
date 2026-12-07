@@ -110,8 +110,18 @@ class walidacja:
         return out
 
     @staticmethod
-    def wczytaj_benchmark(plik, nazwa: str) -> pd.DataFrame:
-        """Pliki .mat (ODDS) i .npz (ADBench) -> DataFrame z kolumnami x0..xn i label."""
+    def wczytaj_benchmark(plik, nazwa: str, max_wierszy: int = 20000) -> pd.DataFrame:
+        """Pliki .mat (ODDS) i .npz (ADBench) -> DataFrame z kolumnami x0..xn i label.
+
+        Duze zbiory (np. census 299 tys., donors 619 tys. wierszy) sa zmniejszane do
+        max_wierszy losowa probka warstwowa (stratified): osobno z anomalii i z norm,
+        w tych samych proporcjach, wiec odsetek anomalii sie nie zmienia.
+        random_state=42 - za kazdym razem ta sama probka, wyniki sa powtarzalne.
+        Bez tego One-Class SVM liczylby sie na takich zbiorach godzinami.
+
+        W df.attrs["probka"] jest (wierszy_po, wierszy_przed) albo None, gdy zbior
+        nie byl zmniejszany - tryb.py pokazuje to w komunikacie po wczytaniu.
+        """
         if nazwa.lower().endswith(".npz"):
             d = np.load(plik, allow_pickle=False)
         else:
@@ -120,4 +130,11 @@ class walidacja:
         X, y = np.asarray(d["X"], dtype=float), np.asarray(d["y"]).ravel().astype(int)
         df = pd.DataFrame(X, columns=[f"x{i}" for i in range(X.shape[1])])
         df["label"] = y
+
+        przed = len(df)
+        if przed > max_wierszy:
+            df = (df.groupby("label", group_keys=False)
+                    .sample(frac=max_wierszy / przed, random_state=42)
+                    .sort_index().reset_index(drop=True))
+        df.attrs["probka"] = (len(df), przed) if len(df) < przed else None
         return df

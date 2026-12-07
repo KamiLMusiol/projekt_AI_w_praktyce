@@ -65,13 +65,17 @@ def przelacznik():
     pliki = st.sidebar.file_uploader(
         "Benchmark z etykietami (.mat z ODDS, .npz z ADBench)", type=["mat", "npz"],
         accept_multiple_files=True, key="test_benchmark",
-        help="Pliki z etykietami w CSV lub Excelu wgrywasz zwyklym polem ponizej.")
+        help="Pliki z etykietami w CSV lub Excelu wgrywasz zwyklym polem ponizej. "
+             "Zbiory wieksze niz 20 tys. wierszy sa zmniejszane losowa probka "
+             "z zachowanym odsetkiem anomalii.")
     if pliki and st.sidebar.button("Wczytaj benchmark", width="stretch"):
         for u in pliki:
             try:
                 df = walidacja.wczytaj_benchmark(u, u.name)
                 nazwa = MagazynDanych.dodaj(u.name.rsplit(".", 1)[0], df)
-                st.sidebar.success(f"{nazwa}: {len(df)} wierszy, {int(df['label'].sum())} anomalii")
+                probka = df.attrs.get("probka")
+                opis = f" (losowa probka z {probka[1]})" if probka else ""
+                st.sidebar.success(f"{nazwa}: {len(df)} wierszy{opis}, {int(df['label'].sum())} anomalii")
             except Exception as e:
                 st.sidebar.error(f"{u.name} - blad wczytywania: {e}")
     st.sidebar.divider()
