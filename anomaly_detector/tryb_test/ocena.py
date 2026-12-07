@@ -7,8 +7,8 @@ Wypisuje:
   - recall osobno dla kazdego typu bledu - widac, czego model nie lapie
 
 Uzycie:
-    python3 ocena.py bdl_gt.csv --grupa id_jednostki --czas rok
-    python3 ocena.py bdl_gt.csv --grupa id_jednostki --czas rok --zwykly   # ten sam plik w trybie zwyklym
+    python3 ocena.py ../data/benchmark/szwecja_gminy_gt.csv --grupa municipality --czas year
+    python3 ocena.py ../data/benchmark/szwecja_gminy_gt.csv --grupa municipality --czas year --zwykly   # ten sam plik w trybie zwyklym
     python3 ocena.py dane.csv --etykieta label          # plik bez panelu, np. z ODDS
 """
 import argparse

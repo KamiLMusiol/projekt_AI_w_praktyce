@@ -8,7 +8,6 @@ aplikacji (tryb Real) o nim nie wie, poza dwoma wywolaniami w app.py:
 Pliki w folderze:
     walidacja.py            - metryki na danych z etykietami (logika, bez interfejsu)
     zakladka_walidacja.py   - zakladka Walidacja (interfejs)
-    pobierz_bdl.py          - skrypt: pobranie danych panelowych z BDL GUS
     wstrzyknij_anomalie.py  - skrypt: wstawienie bledow z etykietami do danych panelowych
     ocena.py                - skrypt: to samo co zakladka Walidacja, ale z terminala
 """

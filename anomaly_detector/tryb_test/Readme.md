@@ -15,7 +15,6 @@ Poza folderem sa tylko dwie zmiany:
 | `tryb.py` | przelacznik Real/Test i zakladka Walidacja |
 | `walidacja.py` | metryki: ROC-AUC, PR-AUC, precision, recall, F1, macierz pomylek, recall wg typu bledu |
 | `zakladka_walidacja.py` | zakladka Walidacja |
-| `pobierz_bdl.py` | pobiera dane panelowe z BDL GUS |
 | `wstrzyknij_anomalie.py` | wstawia do danych panelowych bledy z etykietami |
 | `ocena.py` | walidacja z terminala (to samo co zakladka) |
 
@@ -23,11 +22,4 @@ Poza folderem sa tylko dwie zmiany:
 
 - zwykle tabele: ADBench (https://github.com/Minqi824/ADBench, pliki `.npz`)
   i ODDS (https://odds.cs.stonybrook.edu, pliki `.mat`) - wgrywane wprost w trybie Test,
-- dane panelowe: BDL GUS ze wstawionymi bledami:
-
-```bash
-cd tryb_test
-python3 pobierz_bdl.py szukaj "dochody"
-python3 pobierz_bdl.py pobierz ID1 ID2 --poziom 6 --od 2010 --do 2023 --wyjscie bdl.csv
-python3 wstrzyknij_anomalie.py bdl.csv bdl_gt.csv --odsetek 0.03
-```
+- dane panelowe: szwedzkie gminy ze wstawionymi bledami - opis i komenda w `data/Readme.md`.

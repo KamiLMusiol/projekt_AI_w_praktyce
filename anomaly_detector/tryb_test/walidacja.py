@@ -9,7 +9,7 @@ i liczy metryki:
 
 Zrodla danych z etykietami, na ktorych to ma sens:
   - ODDS (odds.cs.stonybrook.edu) i ADBench (github.com/Minqi824/ADBench) - zwykle tabele
-  - dane panelowe z BDL ze wstawionymi bledami (tryb_test/wstrzyknij_anomalie.py)
+  - dane panelowe (szwedzkie gminy) ze wstawionymi bledami (tryb_test/wstrzyknij_anomalie.py)
 """
 
 import numpy as np

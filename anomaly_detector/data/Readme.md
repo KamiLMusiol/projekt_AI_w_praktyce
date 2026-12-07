@@ -6,7 +6,7 @@ Wszystkie komendy uruchamiamy z katalogu `anomaly_detector/`.
 |---|---|---|
 | `data/*.csv` | male pliki testowe z poczatku projektu | Real |
 | `data/real/` | prawdziwe dane bez etykiet (Rdatasets) | Real |
-| `data/benchmark/` | dane z etykietami anomalii (ADBench, ODDS, dane ze wstawionymi bledami) | Test |
+| `data/benchmark/` | dane z etykietami anomalii (ADBench, ODDS, szwedzkie gminy ze wstawionymi bledami) | Test |
 
 ## data/benchmark - dane z etykietami (tryb Test)
 
@@ -40,26 +40,14 @@ Czesc duzych zbiorow (np. http, smtp) jest w formacie MATLAB v7.3 i wymaga `pip 
 
 ### Dane panelowe ze wstawionymi bledami
 
-Publicznie nie ma danych GUS z oznaczonymi bledami, wiec bierzemy prawdziwe dane
-panelowe (jednostka x rok) i wstawiamy do nich typowe bledy sprawozdawcze z zapisana
-etykieta (`gt_anomalia`, `gt_typ`, `gt_kolumna`). Wystarczy jeden z dwoch wariantow.
-
-**Wariant A - BDL GUS** (https://bdl.stat.gov.pl, darmowe API, bez klucza limit 100
-zapytan na 15 minut):
+Publicznie nie ma danych urzedow statystycznych z oznaczonymi bledami, wiec bierzemy
+prawdziwa tabele panelowa (gmina x rok) i wstawiamy do niej typowe bledy sprawozdawcze
+z zapisana etykieta (`gt_anomalia`, `gt_typ`, `gt_kolumna`). Tabela to finanse
+szwedzkich gmin ze Statistics Sweden (`data/real/szwecja_gminy_finanse.csv`, opis nizej).
 
 ```bash
 cd tryb_test
-python3 pobierz_bdl.py szukaj "dochody"
-python3 pobierz_bdl.py pobierz ID1 ID2 --poziom 6 --od 2010 --do 2023 --wyjscie ../data/benchmark/bdl.csv
-python3 wstrzyknij_anomalie.py ../data/benchmark/bdl.csv ../data/benchmark/bdl_gt.csv --odsetek 0.03
-cd ..
-```
-
-**Wariant B - szwedzkie gminy** (bez pobierania, plik jest w `data/real/`):
-
-```bash
-cd tryb_test
-python3 wstrzyknij_anomalie.py ../data/real/szwecja_gminy_finanse.csv ../data/benchmark/szwecja_gminy_gt.csv --grupa municipality --czas year --odsetek 0.03
+python3 wstrzyknij_anomalie.py ../data/real/szwecja_gminy_finanse.csv ../data/benchmark/szwecja_gminy_gt.csv --odsetek 0.03
 cd ..
 ```
 

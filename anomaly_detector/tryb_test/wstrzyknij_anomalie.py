@@ -14,7 +14,8 @@ danych w statystyce publicznej (statistical data editing):
 Kolumny wynikowe: gt_anomalia (0/1), gt_typ, gt_kolumna.
 
 Uzycie:
-    python3 wstrzyknij_anomalie.py bdl.csv bdl_gt.csv --grupa id_jednostki --czas rok --odsetek 0.03
+    python3 wstrzyknij_anomalie.py ../data/real/szwecja_gminy_finanse.csv ../data/benchmark/szwecja_gminy_gt.csv \
+        --grupa municipality --czas year --odsetek 0.03
 """
 import argparse
 
@@ -88,8 +89,8 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("wejscie")
     p.add_argument("wyjscie")
-    p.add_argument("--grupa", default="id_jednostki")
-    p.add_argument("--czas", default="rok")
+    p.add_argument("--grupa", default="municipality")
+    p.add_argument("--czas", default="year")
     p.add_argument("--kolumny", nargs="*", help="domyslnie wszystkie numeryczne poza grupa/czasem")
     p.add_argument("--odsetek", type=float, default=0.03)
     p.add_argument("--seed", type=int, default=42)
