@@ -4,6 +4,7 @@ z etykietami (ground truth) i pokazuje, jak dobrze modele trafiaja.
 Logika liczenia siedzi w backend_ml_llm/walidacja.py, tu jest tylko interfejs.
 """
 
+import pandas as pd
 import streamlit as st
 
 from tryb_test.walidacja import walidacja
@@ -41,6 +42,10 @@ def renderuj():
 
     kolumny = list(raw_df.columns)
     zgadnieta = walidacja.zgadnij_etykiete(raw_df)
+    if zgadnieta is None:
+        st.warning("Nie znalazlem kolumny z etykieta (label, gt_anomalia, y, ...). Ten plik "
+                   "chyba jej nie ma - walidacja potrzebuje danych z oznaczonymi anomaliami. "
+                   "Wybierz kolumne recznie albo wgraj plik z etykietami.")
 
     c1, c2 = st.columns(2)
     with c1:
@@ -83,7 +88,8 @@ def renderuj():
             "Cechy kroczace (srednie, roznice miedzy wierszami)", value=False, key=f"wal_rolling_{zb}",
             help="Domyslnie wylaczone - w zbiorach typu ODDS kolejnosc wierszy nic nie znaczy.")
 
-    y = (raw_df[kol_etykiety].fillna(0).astype(float) > 0) if kol_etykiety in raw_df else None
+    # to_numeric zamiast astype(float) - jesli ktos wybierze kolumne tekstowa, nie wywala sie
+    y = (pd.to_numeric(raw_df[kol_etykiety], errors="coerce").fillna(0) > 0) if kol_etykiety in raw_df else None
     prawdziwy_odsetek = float(y.mean()) if y is not None else 0.05
     domyslny = min(max(round(prawdziwy_odsetek, 3), 0.001), 0.5)
 

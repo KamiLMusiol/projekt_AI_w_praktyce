@@ -26,17 +26,39 @@ def aktywny():
     return st.session_state.get("tryb_pracy", "Real") == "Test"
 
 
+def wyczysc_dane():
+    """Czysci wczytane zbiory i wszystkie wyniki przy zmianie trybu Real <-> Test.
+
+    Po co: w trybie Test zakladka Walidacja szuka kolumny z etykieta. Gdy zostal
+    wczytany zwykly plik z trybu Real, nie ma w nim etykiety i pierwsza kolumna
+    (czesto tekstowa) wywalala blad. Poza tym wyniki detekcji czy raport z jednego
+    trybu nie maja sensu w drugim. Pliki trzeba po zmianie trybu wczytac ponownie.
+    Klucze sa te same, ktore zaklada MagazynDanych.inicjalizuj().
+    """
+    st.session_state.zbiory = {}
+    for klucz in ["aktywny", "result_df", "num_cols", "report", "walidacja"]:
+        st.session_state[klucz] = None
+    st.session_state.gen_trwa = False
+    st.session_state.gen_indeks = 0
+    st.session_state.gen_czesci = []
+    st.session_state.historia_pytan = []
+
+
 def przelacznik():
     """Panel boczny: wybor trybu i - tylko w trybie Test - wgrywanie benchmarkow
     .mat (ODDS) i .npz (ADBench). CSV i Excel wgrywa sie zwyklym polem ponizej."""
     st.session_state.setdefault("tryb_pracy", "Real")
+    poprzedni = st.session_state.tryb_pracy
     st.session_state.tryb_pracy = st.sidebar.radio(
         "Tryb pracy", TRYBY, horizontal=True,
         index=TRYBY.index(st.session_state.tryb_pracy),
         help="Real - wykrywanie anomalii w danych bez etykiet. Test - sprawdzenie, jak dobrze "
              "detektor trafia, na danych z oznaczonymi anomaliami (ODDS, ADBench, dane ze "
-             "wstawionymi bledami).",
+             "wstawionymi bledami). Zmiana trybu czysci wczytane pliki i wyniki.",
     )
+    if st.session_state.tryb_pracy != poprzedni:
+        wyczysc_dane()  # nowy tryb zaczyna od zera - patrz opis funkcji
+
     if not aktywny():
         return
 
