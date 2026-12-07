@@ -28,6 +28,9 @@ class report_generator:
 
         for idx, row in anomalies_df.iterrows():
             zscore_cols = {c: row[f'{c}_zscore'] for c in num_cols if f'{c}_zscore' in row} #z kazdego wiersz bierze kolumne i z score jej
+            # pomijamy puste wartosci (brak danych w komorce = z-score NaN). Bez tego max()
+            # przy NaN w pierwszej kolumnie zostaje na niej i raport dostaje "z-score=nan"
+            zscore_cols = {c: z for c, z in zscore_cols.items() if pd.notna(z)}
             if not zscore_cols:
                 continue
             main_col = max(zscore_cols, key=lambda c: abs(zscore_cols[c])) #znajduje najwiezkysz z score glowna przyczyne anomalii
