@@ -210,9 +210,10 @@ class anomaly_detector:
                 df = anomaly_detector.add_rolling_features(df, num_cols, window)
             df = anomaly_detector.add_outlier_flags(df, num_cols)
 
-            sufiksy = ['_diff_mean', '_zscore', '_is_outlier']
-            if cechy_kroczace:
-                sufiksy += ['_rolling_mean', '_rolling_std', '_diff_prev', '_diff_from_rolling_mean']
+            # kolejnosc taka sama jak przed dodaniem cechy_kroczace - Isolation Forest losuje
+            # kolumny po kolejnosci, wiec inna kolejnosc = inne wyniki przy tym samym seedzie
+            kroczace = ['_rolling_mean', '_rolling_std', '_diff_prev', '_diff_from_rolling_mean']
+            sufiksy = ['_diff_mean', '_zscore'] + (kroczace if cechy_kroczace else []) + ['_is_outlier']
 
         # do modeli trafiaja tylko wybrane kolumny i ich cechy pochodne
         feature_matrix_cols = list(num_cols)
