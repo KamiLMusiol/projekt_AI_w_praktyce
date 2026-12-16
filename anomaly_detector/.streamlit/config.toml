@@ -1,17 +1,26 @@
-# Motyw jasny w stylu Excel/GUS. Wymusza jasne kolory niezaleznie od tego,
-# czy system uzytkownika ma wlaczony tryb ciemny.
 [theme]
 base = "light"
-primaryColor = "#1F4E79"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F2F2F2"
-textColor = "#1A1A1A"
-linkColor = "#1F4E79"
-borderColor = "#BFBFBF"
+primaryColor = "#4F46E5"
+backgroundColor = "#F5F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+linkColor = "#4F46E5"
+borderColor = "#DCE1EA"
 showWidgetBorder = true
-baseRadius = "none"
-buttonRadius = "none"
+baseRadius = "10px"
+buttonRadius = "8px"
 font = "sans-serif"
+showSidebarBorder = false
+dataframeHeaderBackgroundColor = "#F1F4F9"
+
+# Ciemny panel boczny - wlasne kolory tylko dla sidebara
+[theme.sidebar]
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+primaryColor = "#818CF8"
+linkColor = "#A5B4FC"
+borderColor = "#334155"
 
 [client]
 # "viewer" chowa Deploy/rerun/clear cache, ale zostawia sam pasek nagłówka -
