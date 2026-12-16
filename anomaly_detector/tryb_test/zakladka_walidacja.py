@@ -23,11 +23,11 @@ def _pokaz_wynik(out, tytul):
 
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown("Macierz pomylek (glosowanie 2/3)")
+        st.markdown("##### Macierz pomylek (glosowanie 2/3)")
         st.dataframe(out["macierz"], width="stretch")
     if "wg_typu" in out:
         with c2:
-            st.markdown("Ktore typy anomalii model lapie")
+            st.markdown("##### Ktore typy anomalii model lapie")
             st.dataframe(out["wg_typu"].round(3), width="stretch")
 
 
@@ -139,9 +139,13 @@ def renderuj():
                "Losowy model ma ROC-AUC = 0.5 i PR-AUC = odsetek anomalii. Precision, recall i F1 "
                "licza sie z decyzji 0/1, wiec zaleza od ustawionego odsetka anomalii.")
 
-    Narzedzia.przycisk_pobierania(
-        "Pobierz metryki (CSV)", Narzedzia.to_csv_bytes(wyniki["glowny"]["metryki"]),
-        "metryki_walidacji.csv", "text/csv", key="wal_pob_metryki")
-    Narzedzia.przycisk_pobierania(
-        "Pobierz pelny wynik (CSV)", Narzedzia.to_csv_bytes(wyniki["glowny"]["wynik"]),
-        "wynik_walidacji.csv", "text/csv", key="wal_pob_wynik")
+    # dwa przyciski obok siebie - mniej przewijania pod tabelami
+    c1, c2, _ = st.columns([1, 1, 2])
+    with c1:
+        Narzedzia.przycisk_pobierania(
+            "Pobierz metryki (CSV)", Narzedzia.to_csv_bytes(wyniki["glowny"]["metryki"]),
+            "metryki_walidacji.csv", "text/csv", key="wal_pob_metryki")
+    with c2:
+        Narzedzia.przycisk_pobierania(
+            "Pobierz pelny wynik (CSV)", Narzedzia.to_csv_bytes(wyniki["glowny"]["wynik"]),
+            "wynik_walidacji.csv", "text/csv", key="wal_pob_wynik")

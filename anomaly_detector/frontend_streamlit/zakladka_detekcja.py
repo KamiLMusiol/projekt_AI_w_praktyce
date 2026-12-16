@@ -172,9 +172,13 @@ def renderuj():
 
     st.dataframe(res[res["Anomaly_Final"] == 1][show_cols], width="stretch")
 
-    Narzedzia.przycisk_pobierania(
-        "Pobierz pelny wynik (CSV)", Narzedzia.to_csv_bytes(res),
-        "wynik_anomalie.csv", "text/csv", key="pob_pelny")
-    Narzedzia.przycisk_pobierania(
-        "Pobierz same anomalie (CSV)", Narzedzia.to_csv_bytes(res[res["Anomaly_Final"] == 1]),
-        "tylko_anomalie.csv", "text/csv", key="pob_anom")
+    # dwa przyciski obok siebie - mniej przewijania pod duza tabela
+    c1, c2, _ = st.columns([1, 1, 2])
+    with c1:
+        Narzedzia.przycisk_pobierania(
+            "Pobierz pelny wynik (CSV)", Narzedzia.to_csv_bytes(res),
+            "wynik_anomalie.csv", "text/csv", key="pob_pelny")
+    with c2:
+        Narzedzia.przycisk_pobierania(
+            "Pobierz same anomalie (CSV)", Narzedzia.to_csv_bytes(res[res["Anomaly_Final"] == 1]),
+            "tylko_anomalie.csv", "text/csv", key="pob_anom")
