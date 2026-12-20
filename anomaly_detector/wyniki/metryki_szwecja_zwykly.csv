@@ -1,0 +1,5 @@
+Model,ROC-AUC,PR-AUC,Precision,Recall,F1,Wskazane
+Isolation Forest,0.946,0.582,0.528,0.535,0.531,72
+LOF,0.806,0.576,0.639,0.648,0.643,72
+One-Class SVM,0.781,0.59,0.61,0.662,0.635,77
+Glosowanie 2/3,0.887,0.54,0.681,0.662,0.671,69

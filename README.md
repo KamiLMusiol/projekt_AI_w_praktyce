@@ -20,9 +20,10 @@ Wszystko dziala offline - zadne dane nie opuszczaja komputera.
 9. [Raport i pytania (LLM)](#raport-i-pytania-llm)
 10. [Ollama i modele jezykowe](#ollama-i-modele-jezykowe)
 11. [Wydajnosc](#wydajnosc)
-12. [Moduly - opis API](#moduly---opis-api)
-13. [Rozwiazywanie problemow](#rozwiazywanie-problemow)
-14. [Licencje i prywatnosc](#licencje-i-prywatnosc)
+12. [Walidacja i wyniki](#walidacja-i-wyniki)
+13. [Moduly - opis API](#moduly---opis-api)
+14. [Rozwiazywanie problemow](#rozwiazywanie-problemow)
+15. [Licencje i prywatnosc](#licencje-i-prywatnosc)
 
 ---
 
@@ -536,6 +537,75 @@ Na tym samym zbiorze 5000 wierszy klasyczny SVM wskazal 219 anomalii, szybki 103
 **Rekomendacja:** dla plikow do kilkunastu tysiecy wierszy wylacz szybki tryb - roznica
 w czasie jest znikoma, a dokladnosc wieksza. SVM to i tak tylko jeden z trzech
 glosujacych modeli.
+
+---
+
+## Walidacja i wyniki
+
+Detektor jest sprawdzony na danych z etykietami - takich, gdzie z gory wiadomo, ktore
+wiersze sa anomaliami. Sluzy do tego **tryb Test** (panel boczny) i dodatkowa zakladka
+**Walidacja**, ktora liczy ROC-AUC, PR-AUC, precision, recall, F1, macierz pomylek
+i recall osobno dla kazdego typu bledu.
+
+Pelne wyniki, opis metryk i wnioski: **[`anomaly_detector/wyniki/README.md`](anomaly_detector/wyniki/README.md)**.
+Zrodla danych: [`anomaly_detector/data/Readme.md`](anomaly_detector/data/Readme.md).
+
+### Odtworzenie wynikow bez klikania
+
+Z katalogu `anomaly_detector`:
+
+```bash
+python3 tryb_test/zadania.py             # wszystko po kolei
+python3 tryb_test/zadania.py adbench     # walidacja na zbiorach ADBench
+python3 tryb_test/zadania.py panel       # tryb panelowy a zwykly
+python3 tryb_test/zadania.py detekcja    # detekcja pod raport modelu jezykowego
+```
+
+### Skrocone wyniki
+
+Glosowanie 2/3 na zbiorach ADBench (`contamination` = prawdziwy odsetek anomalii):
+
+| Zbior | Wierszy | Cech | ROC-AUC | PR-AUC | F1 |
+|---|---|---|---|---|---|
+| `6_cardio` | 1 831 | 21 | 0,842 | 0,346 | 0,345 |
+| `38_thyroid` | 3 772 | 6 | 0,888 | 0,201 | 0,192 |
+| `2_annthyroid` | 7 200 | 6 | 0,742 | 0,188 | 0,262 |
+| `5_campaign` | 20 000 | 62 | 0,725 | 0,259 | 0,313 |
+| `11_donors` | 20 000 | 10 | 0,651 | 0,107 | 0,124 |
+| `9_census` | 20 000 | 500 | 0,612 | 0,077 | 0,030 |
+
+Dane panelowe (szwedzkie gminy, 71 wstawionych bledow na 2385 wierszy):
+
+| Tryb | ROC-AUC | PR-AUC | F1 | Zlapanych bledow |
+|---|---|---|---|---|
+| panelowy (`municipality` / `year`) | **0,930** | 0,529 | 0,543 | 38 / 71 |
+| zwykly (bez cech per jednostka) | 0,887 | 0,540 | **0,671** | 47 / 71 |
+
+**Co z tego wynika:**
+
+- **Isolation Forest jest najmocniejszy** na wiekszosci zbiorow (do ROC-AUC 0,975 na
+  `38_thyroid`), **LOF najslabszy** - na danych wielowymiarowych dziala niemal losowo
+  i obniza glosowanie. Glosowanie 2/3 jest wiec kompromisem, nie wzmocnieniem.
+- **Tryb panelowy lepiej szereguje anomalie** (wyzsze ROC-AUC), **tryb zwykly lepiej
+  trafia w progu** (wyzsze F1, 47 zlapanych bledow zamiast 38).
+- **Zawyzone wartosci sa latwe** (blad `x1000` - 100 % wykrytych), **zanizone trudne**,
+  a **wartosc przepisana z poprzedniego roku nie jest wykrywana wcale** (0/9) - zaden
+  z trzech modeli nie bada braku zmiany w czasie.
+- Przy 500 cechach (`9_census`) zaden model nie dziala sensownie - odleglosci
+  w takiej liczbie wymiarow przestaja rozrozniac punkty.
+
+### Sprawdzanie raportow LLM
+
+Model jezykowy nie liczy niczego sam - dostaje gotowe fakty policzone w pandasie
+i ma je tylko przepisac na polski. Czy przepisal wiernie, sprawdza:
+
+```bash
+python3 tryb_test/sprawdz_raport.py raport_mistral.txt --wynik wyniki/wynik_detekcji_szwecja.csv --ile 30
+```
+
+Skrypt porownuje z danymi numer wiersza, nazwe kolumny, z-score, roznice od sredniej
+kroczacej i modele, ktore zaglosowaly, a na koncu wypisuje `ZGODNYCH: n/30` i liste
+powtarzajacych sie bledow.
 
 ---
 

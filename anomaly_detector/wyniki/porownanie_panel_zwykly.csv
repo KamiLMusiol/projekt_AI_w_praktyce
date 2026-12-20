@@ -1,0 +1,5 @@
+Model,ROC-AUC panel,ROC-AUC zwykly,PR-AUC panel,PR-AUC zwykly,F1 panel,F1 zwykly
+Isolation Forest,0.923,0.946,0.486,0.582,0.434,0.531
+LOF,0.886,0.806,0.348,0.576,0.531,0.643
+One-Class SVM,0.921,0.781,0.516,0.59,0.57,0.635
+Glosowanie 2/3,0.93,0.887,0.529,0.54,0.543,0.671

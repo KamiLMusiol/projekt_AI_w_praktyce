@@ -17,9 +17,16 @@ Poza folderem sa tylko dwie zmiany:
 | `zakladka_walidacja.py` | zakladka Walidacja |
 | `wstrzyknij_anomalie.py` | wstawia do danych panelowych bledy z etykietami |
 | `ocena.py` | walidacja z terminala (to samo co zakladka) |
+| `zadania.py` | odtworzenie calej walidacji: `adbench`, `panel`, `detekcja` |
+| `sprawdz_raport.py` | sprawdza, czy raport modelu jezykowego zgadza sie z danymi |
 
 ## Dane
 
 - zwykle tabele: ADBench (https://github.com/Minqi824/ADBench, pliki `.npz`)
   i ODDS (https://odds.cs.stonybrook.edu, pliki `.mat`) - wgrywane wprost w trybie Test,
 - dane panelowe: szwedzkie gminy ze wstawionymi bledami - opis i komenda w `data/Readme.md`.
+
+## Wyniki
+
+Gotowe wyniki walidacji i wnioski: [`../wyniki/README.md`](../wyniki/README.md).
+Odtworzenie: `python3 tryb_test/zadania.py` z katalogu `anomaly_detector`.

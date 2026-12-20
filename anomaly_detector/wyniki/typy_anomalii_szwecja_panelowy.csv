@@ -1,0 +1,8 @@
+gt_typ,Liczba anomalii,Recall (glosowanie)
+kopia,9,0.0
+/1000,10,0.4
+zero,16,0.5
+skok,11,0.545
+zamiana_kolumn,5,0.6
+przestawienie,8,0.625
+x1000,12,1.0
