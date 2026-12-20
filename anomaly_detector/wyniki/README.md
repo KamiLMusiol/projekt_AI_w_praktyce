@@ -196,21 +196,46 @@ kazdy podmieniony wiersz i kazdy zmyslony numer.
 
 ### Zmierzona zgodnosc
 
-| Model | Rozmiar | Sprawdzonych opisow | Zgodnych | Uwagi |
+Sprawdzane sa cztery rzeczy z kazdego opisu: numer wiersza, nazwa kolumny, liczby
+(z-score, roznica od sredniej kroczacej, obie liczby rodzaju anomalii) i modele,
+ktore zaglosowaly. Liczby licza sie z tolerancja 0,015 na zaokraglenie.
+
+| Model | Parametry | Rozmiar | Opisow | Zgodnych |
 | --- | --- | --- | --- | --- |
-| `mistral` (7B) | 4,1 GB | 5 | **5/5 (100%)** | przebieg probny, pelny do uzupelnienia |
+| `mistral` | 7B | 4,1 GB | 15 | **15/15 (100%)** |
+| `SpeakLeash/bielik-1.5b-v3.0-instruct:Q8_0` | 1,5B | 1,7 GB | 20 | **20/20 (100%)** |
 
-W probnym przebiegu mistral przepisal fakty bez jednego bledu: kazda nazwa kolumny,
-kazdy z-score, kazda roznica od sredniej kroczacej i kazdy glosujacy model zgadzaly sie
-z danymi. Nie myli tez wierszy - zaden numer nie byl zmyslony.
+**Wnioski:**
 
-**Do uzupelnienia po pelnym przebiegu:** wyniki dla 30 opisow z kazdego modelu
-(`mistral` i drugi model do porownania) oraz lista powtarzajacych sie bledow
-z sekcji "Powtarzajace sie bledy" w wyjsciu skryptu.
+1. **Oba modele przepisuja fakty bez bledu.** Zaden nie przekrecil liczby, nie podmienil
+   nazwy kolumny i nie zmyslil numeru wiersza. Zadne z opisanych wierszy nie bylo spoza
+   zbioru anomalii.
+2. **Rozmiar modelu nie ma tu znaczenia.** Model 1,5B poradzil sobie tak samo dobrze jak
+   7B, bo zadanie nie polega na rozumowaniu: cala analiza liczy sie w pandasie
+   (`report_generator.build_row_facts`), a model dostaje gotowe fakty i ma je tylko ubrac
+   w zdania. To argument za trzymaniem obliczen po stronie kodu, a nie modelu.
+3. **Roznica miedzy modelami jest jakosciowa, nie liczbowa.** Bielik w 2 z 20 opisow
+   (wiersze 977 i 1017) przyklada liczbie zla etykiete: pisze `"odstawanie od innych"
+   (2.00) i "odstawanie od innych" (5.49)`, podczas gdy 2.00 to nagla zmiana, a dopiero
+   5.49 to odstawanie. Liczby sa poprawne, pomylone sa ich nazwy. Mistral w zadnym
+   opisie tego nie zrobil. Mniejszy model gubi wiec przyporzadkowanie wartosci do pojec,
+   mimo ze same wartosci przepisuje wiernie.
+4. **Bielik skraca liste modeli.** Zamiast wymieniac `Isolation Forest, LOF, One-Class SVM`
+   czesto pisze "wykryta przez wszystkie trzy modele". To poprawna parafraza - modeli sa
+   dokladnie trzy - ale czytelnik raportu nie dowiaduje sie, ktore konkretnie zaglosowaly,
+   gdy glosy sa 2/3.
 
-Modele rozumujace (`qwen3`, `gemma4`) nie weszly do porownania: przed kazda odpowiedzia
-generuja dluga sciezke rozumowania, przez co partia 5 anomalii nie miescila sie
-w 10-minutowym limicie zapytania na maszynie bez mocnej karty graficznej.
+**Czego nie udalo sie sprawdzic:** modeli `qwen3:8b` i `gemma4:31b` z instrukcji projektu.
+`gemma4:31b` to 20 GB pobrania i okolo 30 GB RAM-u, czyli poza zasiegiem maszyny testowej
+(8 GB). `qwen3` w obu rozmiarach jest modelem rozumujacym - przed kazda odpowiedzia
+generuje dluga sciezke rozumowania, przez co partia 5 anomalii nie zmiescila sie
+w 10-minutowym limicie zapytania (`read timeout=600` w `ask_mistral`). Ollama ma
+przelacznik `think`, ktory to wylacza, ale `mistral_raport_generator.py` go nie wysyla.
+Instrukcja projektu dopuszcza inne modele, wiec porownanie zostalo zrobione na modelach
+nierozumujacych.
+
+**Uwaga metodyczna:** `mistral` ma 15 opisow, a nie 20-30 jak reszta. Zeby domknac
+porownanie, wystarczy wygenerowac jedna partie wiecej i powtorzyc sprawdzenie.
 
 ## Ograniczenia
 

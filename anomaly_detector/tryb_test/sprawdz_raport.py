@@ -63,12 +63,17 @@ def fakty_wzorcowe(wynik: pd.DataFrame) -> dict:
                      r"Wykryta przez (\d)/3 modeli: ([^.]+)\.", linia)
         if not m:
             continue
+        rodzaj = re.search(r"Rodzaj: ([^(]+) \(nagla zmiana=(-?[\d.]+), "
+                           r"odstawanie od innych=(-?[\d.]+)\)", linia)
         wzor[int(m.group(1))] = {
             "kolumna": m.group(2), "zscore": float(m.group(3)),
             "diff": float(m.group(4)), "iqr": m.group(5),
             "glosy": int(m.group(6)),
             "modele": set(x.strip() for x in m.group(7).split(",")),
             "kolumny_zrodlowe": num_cols,
+            "rodzaj": rodzaj.group(1).strip() if rodzaj else None,
+            "nagla": float(rodzaj.group(2)) if rodzaj else None,
+            "odstaje": float(rodzaj.group(3)) if rodzaj else None,
         }
     return wzor
 
@@ -106,6 +111,10 @@ def sprawdz_fragment(nr, tekst, wzor):
         bledy.append(f"brak/zla roznica od sredniej kroczacej (ma byc {w['diff']:.2f})")
 
     podane = {n for n, wzorzec in MODELE.items() if re.search(wzorzec, tekst, re.IGNORECASE)}
+    # "wykryta przez wszystkie trzy modele" wskazuje cala trojke jednoznacznie -
+    # modele sa dokladnie trzy, wiec to poprawna parafraza, nie pominiecie nazw
+    if w["glosy"] == 3 and re.search(r"wszystkie\s+trzy\s+model", tekst, re.IGNORECASE):
+        podane = set(MODELE)
     if podane != w["modele"]:
         brak = w["modele"] - podane
         nadmiar = podane - w["modele"]
@@ -122,6 +131,14 @@ def sprawdz_fragment(nr, tekst, wzor):
               rf"(?:{SLOWNIE[g]})\s+model"]
     if not any(re.search(wz, tekst, re.IGNORECASE) for wz in wzorce):
         bledy.append(f"brak/zla liczba glosow (ma byc {g}/3)")
+
+    # liczby opisujace rodzaj anomalii (tryb panelowy). Samej etykiety nie sprawdzamy -
+    # modele odmieniaja ja po polsku ("odstaje"/"odstepowania"/"odstawanie"), a zadanie
+    # wymaga zgodnosci liczb, nie konkretnego sformulowania.
+    if w.get("nagla") is not None and not _jest(w["nagla"], liczby):
+        bledy.append(f"brak/zla nagla zmiana (ma byc {w['nagla']:.2f})")
+    if w.get("odstaje") is not None and not _jest(w["odstaje"], liczby):
+        bledy.append(f"brak/zle odstawanie od innych (ma byc {w['odstaje']:.2f})")
 
     return ("ZGODNY" if not bledy else "NIEZGODNY"), bledy
 
