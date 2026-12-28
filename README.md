@@ -50,37 +50,62 @@ wiele jednostek obserwowanych w kolejnych okresach.
 ## Struktura projektu
 
 ```
-anomaly_detector/
-├── .streamlit/
-│   └── config.toml              # motyw jasny, ukryty przycisk Deploy
-├── grafika/                     # logo i wygenerowane ikony
-├── venv/                        # srodowisko wirtualne
-├── app.py                       # interfejs Streamlit - wszystkie zakladki i wykresy
-├── anomaly_d.py                 # detekcja anomalii - cechy + modele ML
-├── mistral_raport_generator.py  # raport i pytania przez Ollame
-├── visualization.py             # wykresy do uzycia poza aplikacja (notebook)
-├── desktop.py                   # launcher - natywne okno przez pywebview
-├── make_app.sh                  # lekki bundle .app dla macOS
-├── make_icons.sh                # generuje .icns i .ico z jednego PNG
-├── build.sh                     # samodzielna binarka (macOS/Linux)
-├── build.bat                    # samodzielny .exe (Windows)
-├── test.ipynb                   # notebook do testow pipeline'u
-├── test.csv                     # maly zbior testowy
-├── bigger_test.csv              # wiekszy zbior testowy
-├── requirements.txt
-└── Readme.md
+projekt_ai_w_praktyce/
+├── README.md                         # ten plik
+├── LICENCE
+└── anomaly_detector/                 # cala aplikacja - stad uruchamiac wszystkie komendy
+    ├── app.py                        # punkt wejscia, spina zakladki i tryb Real / Test
+    ├── requirements.txt
+    ├── test.ipynb                    # notebook do testow poza aplikacja
+    ├── .streamlit/config.toml        # kolory, ukryty przycisk Deploy
+    │
+    ├── backend_ml_llm/               # obliczenia
+    │   ├── anomaly_d.py              # cechy, trzy modele ML, glosowanie 2/3
+    │   ├── mistral_raport_generator.py  # raport i pytania przez Ollame
+    │   └── desktop.py                # launcher - natywne okno przez pywebview
+    │
+    ├── frontend_streamlit/           # interfejs
+    │   ├── zakladka_*.py             # po jednym pliku na zakladke
+    │   ├── panel_boczny.py           # wgrywanie plikow
+    │   ├── magazyn_danych.py         # zbiory w pamieci sesji
+    │   ├── wykresy.py                # wykresy Plotly
+    │   ├── styles.py                 # kolory i CSS
+    │   ├── pola.py, narzedzia.py     # pola liczbowe, CSV, lista modeli z Ollamy
+    │   └── visualization.py          # wykresy do uzycia poza aplikacja (notebook)
+    │
+    ├── tryb_test/                    # tryb Test - walidacja na danych z etykietami
+    │   ├── tryb.py                   # przelacznik Real / Test, wczytywanie benchmarkow
+    │   ├── walidacja.py              # ROC-AUC, PR-AUC, precision, recall, F1
+    │   ├── zakladka_walidacja.py     # zakladka Walidacja
+    │   ├── wstrzyknij_anomalie.py    # wstawia oznaczone bledy do prawdziwych danych
+    │   ├── ocena.py                  # walidacja z terminala
+    │   ├── zadania.py                # odtwarza wszystkie wyniki z folderu wyniki/
+    │   └── sprawdz_raport.py         # zgodnosc raportu LLM z danymi
+    │
+    ├── data/
+    │   ├── benchmark/                # dane z etykietami (tryb Test)
+    │   ├── real/                     # prawdziwe dane bez etykiet (tryb Real)
+    │   └── *.csv                     # male pliki testowe
+    ├── wyniki/                       # wyniki ewaluacji: metryki, raporty LLM, opis
+    ├── grafika/                      # logo i ikony
+    └── pyinstaller_system_exe_binary/  # skrypty budujace ikony, .app i binarke
 ```
+
+Przeplyw danych: plik CSV / Excel -> wybor kolumn i trybu -> cechy pochodne ->
+trzy modele i glosowanie 2/3 -> wykresy i tabela -> fakty policzone w pandasie ->
+opis po polsku z lokalnego modelu jezykowego.
 
 ---
 
 ## Instalacja
 
-### 1. Srodowisko wirtualne
+### 1. Pobranie i srodowisko wirtualne
 
 ```bash
-cd anomaly_detector
+git clone https://github.com/KamiLMusiol/projekt_ai_w_praktyce.git
+cd projekt_ai_w_praktyce/anomaly_detector
 python3 -m venv venv
-source venv/bin/activate
+source venv/bin/activate          # Windows: venv\Scripts\activate
 ```
 
 Po aktywacji w terminalu pojawia sie `(venv)` na poczatku linii. **Wszystkie kolejne
@@ -101,6 +126,8 @@ plotly
 streamlit
 requests
 pywebview
+openpyxl
+duckdb
 ```
 
 ### 3. Ollama (opcjonalnie)
@@ -119,18 +146,23 @@ Bez Ollamy reszta aplikacji dziala normalnie - te dwie zakladki pokaza ostrzezen
 
 ## Uruchamianie
 
-### Tryb przegladarkowy (do rozwoju)
+Wszystkie komendy z katalogu `anomaly_detector/`, z aktywnym venv.
+
+### Tryb przegladarkowy
 
 ```bash
 source venv/bin/activate
 streamlit run app.py
 ```
 
+Aplikacja dziala pod adresem `http://localhost:8501`. Przegladarka nie otwiera sie sama,
+adres trzeba wpisac recznie.
+
 ### Tryb desktopowy - natywne okno
 
 ```bash
 source venv/bin/activate
-python desktop.py
+python backend_ml_llm/desktop.py
 ```
 
 Uruchamia Streamlit w tle i otwiera wlasne okno bez paska adresu. Zamkniecie okna
@@ -140,7 +172,7 @@ konczy proces serwera.
 
 ```bash
 source venv/bin/activate    # WAZNE: przed budowaniem
-bash make_app.sh
+bash pyinstaller_system_exe_binary/make_app.sh
 ```
 
 Powstaje `Detektor Anomalii.app` do uruchamiania dwuklikiem.
@@ -157,12 +189,12 @@ sluzy binarka opisana nizej.
 ### Windows
 
 `make_app.sh` dziala tylko na macOS, ale sama aplikacja jest wieloplatformowa.
-Utworz `start.bat` w katalogu projektu:
+Utworz `start.bat` w katalogu `anomaly_detector`:
 
 ```bat
 @echo off
 cd /d "%~dp0"
-start "" pythonw desktop.py
+start "" pythonw backend_ml_llm\desktop.py
 ```
 
 `pythonw` uruchamia aplikacje bez czarnego okna konsoli.
@@ -175,7 +207,7 @@ Wersja dzialajaca **bez zainstalowanego Pythona** u odbiorcy.
 
 | | `make_app.sh` | `build.sh` / `build.bat` |
 |---|---|---|
-| Rozmiar | kilka KB | okolo 580 MB |
+| Rozmiar | kilka KB | kilkaset MB |
 | Czas budowania | sekunda | 2-5 minut |
 | Wymaga Pythona u odbiorcy | tak | nie |
 | Przenosny na inny komputer | nie | tak |
@@ -187,32 +219,32 @@ Wrzuc logo do `grafika/logo.png` - najlepiej PNG 1024x1024 z przezroczystym tlem
 
 ```bash
 pip install pillow
-bash make_icons.sh grafika/logo.png
+bash pyinstaller_system_exe_binary/make_icons.sh
 ```
 
-Skrypt tworzy `grafika/icon.icns` (macOS), `grafika/icon.ico` (Windows, siedem
-rozmiarow od 16 do 256 px) oraz `icon.png` dla `make_app.sh`. Skrypty budujace same
-znajduja te pliki.
+Skrypt tworzy `grafika/icon.icns` (macOS) i `grafika/icon.ico` (Windows). Skrypty
+budujace same znajduja te pliki. Na Windowsie sluzy do tego `make_icons.bat`.
 
 ### Krok 2: budowanie
 
 ```bash
 source venv/bin/activate
 pip install pyinstaller
-bash build.sh              # macOS / Linux
+bash pyinstaller_system_exe_binary/build.sh      # macOS / Linux
 ```
 
 ```bat
 venv\Scripts\activate
 pip install pyinstaller
-build.bat                  REM Windows
+pyinstaller_system_exe_binary\build.bat
 ```
 
 Wynik:
 
-- macOS: `dist/DetektorAnomalii.app`
-- Windows: `dist\DetektorAnomalii\DetektorAnomalii.exe`
-- Linux: `dist/DetektorAnomalii/DetektorAnomalii`
+- macOS i Linux: `dist/DetektorAnomalii`
+- Windows: `dist\DetektorAnomalii.exe`
+
+To jeden plik, mozna go przeniesc bez dodatkowych folderow.
 
 ### Co robia flagi PyInstallera
 
@@ -255,12 +287,26 @@ z zakladek Raport i Pytanie.
 
 ## Interfejs - opis zakladek
 
+### Tryb Real i Test
+
+Przelacznik na gorze panelu bocznego:
+
+- **Real** - zwykla praca na wlasnych danych, bez etykiet.
+- **Test** - te same zakladki plus **Walidacja**. Sluzy do sprawdzania detektora na
+  danych, w ktorych wiadomo, co jest anomalia. Wczytuje tez benchmarki `.npz` i `.mat`.
+
+Zmiana trybu czysci wczytane zbiory. Zbiory wieksze niz 20 000 wierszy sa w trybie Test
+losowo probkowane z zachowaniem odsetka anomalii.
+
 ### Dane
 
 Podglad pierwszych 200 wierszy, liczba wierszy i kolumn, statystyki opisowe oraz
 wykaz brakow danych. Zwroc uwage na liczbe kolumn numerycznych - jesli jest mniejsza
 niz oczekujesz, ktoras kolumna zostala wczytana jako tekst (zwykle przez przecinek
 dziesietny albo spacje w liczbach).
+
+Przy kilku wczytanych plikach mozna je tu porownac, polaczyc (union / join), zrobic
+tabele przestawna albo zapytanie SQL.
 
 ### Wykresy
 
@@ -275,8 +321,8 @@ Pola liczbowe zamiast suwakow przyjmuja dowolna wartosc i przycinaja ja do
 dopuszczalnego zakresu, informujac co zostalo uzyte. Wpisanie `-1` przy liczbie
 przedzialow da `5`, wpisanie `10000` da `200`.
 
-Wykresy liniowe sa automatycznie probkowane powyzej 5000 punktow, zeby interfejs
-pozostal plynny.
+Domyslnie rysowane sa wszystkie punkty. Przy duzych plikach mozna ustawic limit w panelu
+bocznym (**Maks. punktow na wykresie**), wtedy wykres liniowy pokazuje co n-ty wiersz.
 
 ### Detekcja
 
@@ -293,8 +339,8 @@ wyniki.
 | Parametr | Zakres | Znaczenie |
 |---|---|---|
 | Okno sredniej kroczacej | 2 - liczba wierszy | ile ostatnich wierszy wchodzi do sredniej |
-| Oczekiwany odsetek anomalii | 0.01 - 0.30 | zakladany udzial anomalii w danych |
-| Szybki SVM | tak/nie | `SGDOneClassSVM` zamiast `OneClassSVM` |
+| Oczekiwany odsetek anomalii | 0.001 - 0.5 (domyslnie 0.05) | zakladany udzial anomalii w danych |
+| Szybki SVM | tak/nie (domyslnie nie) | `SGDOneClassSVM` zamiast `OneClassSVM` |
 
 Po detekcji: metryki per model, podzial na rodzaje anomalii (w trybie panelowym),
 tabela wynikow i przyciski pobierania CSV.
@@ -309,6 +355,13 @@ tabela wynikow i przyciski pobierania CSV.
 
 Najechanie na anomalie pokazuje dymek z numerem wiersza, wartoscia, liczba glosow
 modeli, z-score i rodzajem anomalii.
+
+### Walidacja (tylko tryb Test)
+
+Wskazujesz kolumne z etykieta (1 = anomalia), opcjonalnie kolumne z typem bledu, i rodzaj
+danych. Zakladka liczy ROC-AUC, PR-AUC, precision, recall i F1 dla kazdego modelu
+i glosowania, macierz pomylek oraz recall dla kazdego typu bledu. Wyniki sa opisane
+w sekcji [Walidacja i wyniki](#walidacja-i-wyniki).
 
 ### Raport
 
@@ -534,8 +587,8 @@ tekst do wygenerowania przez model jezykowy.
 
 Na tym samym zbiorze 5000 wierszy klasyczny SVM wskazal 219 anomalii, szybki 103.
 
-**Rekomendacja:** dla plikow do kilkunastu tysiecy wierszy wylacz szybki tryb - roznica
-w czasie jest znikoma, a dokladnosc wieksza. SVM to i tak tylko jeden z trzech
+**Rekomendacja:** szybki tryb jest domyslnie wylaczony i dla plikow do kilkunastu tysiecy
+wierszy warto go tak zostawic - roznica w czasie jest znikoma, a dokladnosc wieksza. SVM to i tak tylko jeden z trzech
 glosujacych modeli.
 
 ---
@@ -600,7 +653,7 @@ Model jezykowy nie liczy niczego sam - dostaje gotowe fakty policzone w pandasie
 i ma je tylko przepisac na polski. Czy przepisal wiernie, sprawdza:
 
 ```bash
-python3 tryb_test/sprawdz_raport.py raport_mistral.txt --wynik wyniki/wynik_detekcji_szwecja.csv --ile 30
+python3 tryb_test/sprawdz_raport.py wyniki/raport_mistral.txt --wynik wyniki/wynik_detekcji_szwecja.csv --ile 30
 ```
 
 Skrypt porownuje z danymi numer wiersza, nazwe kolumny, z-score, roznice od sredniej
@@ -611,15 +664,17 @@ powtarzajacych sie bledow.
 
 ## Moduly - opis API
 
-### `anomaly_d.py` - klasa `anomaly_detector`
+### `backend_ml_llm/anomaly_d.py` - klasa `anomaly_detector`
 
 ```python
-detect(df, window=10, contamination=0.05, fast_svm=True,
-       feature_cols=None, group_col=None, time_col=None) -> (df, num_cols)
+detect(df, window=10, contamination=0.05, fast_svm=False,
+       feature_cols=None, group_col=None, time_col=None,
+       cechy_kroczace=True, z_wynikami=False) -> (df, num_cols)
 ```
 
 Pelny pipeline na gotowym DataFrame. Podanie `group_col` i `time_col` wlacza tryb
 szeregow czasowych. `feature_cols=None` oznacza wszystkie kolumny numeryczne.
+`z_wynikami=True` dodaje ciagle wyniki modeli (`Score_*`), potrzebne do ROC-AUC i PR-AUC.
 
 ```python
 read_csv_add_features_and_model(file_path, srednia_korczaca=10, ...) -> (df, num_cols)
@@ -631,7 +686,7 @@ Metody skladowe: `add_stat_features`, `add_rolling_features`, `add_outlier_flags
 `add_group_rolling_features`, `add_within_group_stats`, `add_cross_sectional_stats`,
 `run_models`, `add_anomaly_kind`.
 
-### `mistral_raport_generator.py` - klasa `report_generator`
+### `backend_ml_llm/mistral_raport_generator.py` - klasa `report_generator`
 
 ```python
 generate_report(df, model="mistral") -> str
@@ -649,9 +704,18 @@ build_data_context(df, num_cols=None, max_anom=15) -> str
 ask_mistral(prompt, model="mistral", timeout=600) -> str
 ```
 
-### `visualization.py` - klasa `anomaly_visualizer`
+### `frontend_streamlit/visualization.py` - klasa `anomaly_visualizer`
 
 Wykresy do uzycia poza aplikacja, np. w notebooku.
+
+### `tryb_test/walidacja.py` - klasa `walidacja`
+
+```python
+ocen(raw_df, kol_etykiety, feature_cols, contamination, group_col, time_col, ...) -> dict
+wczytaj_benchmark(plik, nazwa, max_wierszy=20000) -> df
+```
+
+`ocen` uruchamia detekcje bez kolumny z etykieta i porownuje wynik z prawda.
 
 ---
 

@@ -13,7 +13,7 @@ Wszystko dziala offline - zadne dane nie opuszczaja komputera.
 
 ```
 anomaly_detector/
-├── app.py                        # punkt wejscia, spina reszte (70 linii)
+├── app.py                        # punkt wejscia, spina zakladki i tryb Real / Test
 ├── requirements.txt
 ├── test.ipynb                    # notatnik do testow poza aplikacja
 ├── Readme.md
@@ -33,9 +33,20 @@ anomaly_detector/
 │   ├── wykresy.py                # wykresy Plotly
 │   ├── magazyn_danych.py         # zbiory w pamieci sesji
 │   ├── panel_boczny.py           # wgrywanie plikow
+│   ├── visualization.py          # wykresy do uzycia poza aplikacja
 │   └── zakladka_*.py             # siedem zakladek
 │
-├── data/                         # pliki testowe
+├── tryb_test/                    # tryb Test - walidacja na danych z etykietami
+│   ├── tryb.py                   # przelacznik Real / Test
+│   ├── walidacja.py              # metryki
+│   ├── zakladka_walidacja.py     # zakladka Walidacja
+│   ├── wstrzyknij_anomalie.py    # wstawia oznaczone bledy do danych
+│   ├── ocena.py                  # walidacja z terminala
+│   ├── zadania.py                # odtwarza wyniki z folderu wyniki/
+│   └── sprawdz_raport.py         # zgodnosc raportu LLM z danymi
+│
+├── data/                         # pliki testowe, real/ i benchmark/
+├── wyniki/                       # wyniki ewaluacji i ich opis
 ├── grafika/                      # logo i ikony
 └── pyinstaller_system_exe_binary/  # skrypty budujace
 ```
